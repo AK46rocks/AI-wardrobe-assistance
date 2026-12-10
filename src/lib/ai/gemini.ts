@@ -17,7 +17,7 @@ const TagsSchema = z.object({
   colors: z
     .array(
       z.object({
-        hex: z.string().describe('Hex colour of this part of the garment, e.g. "#1f2a44"'),
+        hex: z.string().describe('Hex colour of this part of the garment, e.g. "#1f2a44". Report the true shade: dark navy is blue-tinted (like #1f2a44), not black, so keep the blue tint'),
       }),
     )
     .describe('Main colours of the garment only (not the background), most dominant first, 1 to 3'),

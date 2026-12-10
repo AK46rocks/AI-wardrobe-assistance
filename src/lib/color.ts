@@ -94,6 +94,12 @@ export function nameColor(rgb: RGB): NamedColor {
       best = entry
     }
   }
+  // Dark navy sits between "black" and "charcoal" in Lab, so the nearest palette colour is often wrong.
+  // Real black and charcoal are almost colourless (b* around -4 or higher), navy is clearly blue.
+  if (best.color.name !== 'navy' && lab[0] < 40 && lab[2] <= -8 && lab[1] > -8) {
+    const navy = PALETTE_LAB.find((entry) => entry.color.name === 'navy')!
+    return { name: navy.color.name, neutral: navy.color.neutral, hex: rgbToHex(rgb) }
+  }
   return { name: best.color.name, neutral: best.color.neutral, hex: rgbToHex(rgb) }
 }
 

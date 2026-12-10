@@ -49,3 +49,11 @@ alter table wear_log enable row level security;
 insert into storage.buckets (id, name, public)
 values ('wardrobe', 'wardrobe', false)
 on conflict (id) do nothing;
+
+-- Newer Supabase projects don't grant API roles access to new tables automatically.
+-- The app uses the service role key, so give that role access (anon/authenticated get none).
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;

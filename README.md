@@ -42,7 +42,7 @@ and the outfit logic is plain TypeScript. Optionally, add a free Gemini API key 
    The first upload downloads the CLIP model (about 150 MB, quantised) and caches it, so it takes a minute.
    After that each photo takes a second or two.
 
-Photo tips: one item per photo, laid flat or on a hanger, plain background, good light.
+Photo tips: one item per photo, laid flat or on a hanger, plain background, good light. iPhone HEIC photos work too (converted to JPEG in the browser before upload).
 
 ## Project structure
 

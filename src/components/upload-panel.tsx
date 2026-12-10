@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ImagePlus, Loader2 } from 'lucide-react'
-import { resizeForUpload } from '@/lib/client/resize'
+import { isHeic, resizeForUpload } from '@/lib/client/resize'
 
 type UploadState = { name: string; status: 'waiting' | 'uploading' | 'done' | 'check' | 'error'; message?: string }
 
@@ -15,7 +15,7 @@ export function UploadPanel() {
   const busy = queue.some((entry) => entry.status === 'uploading' || entry.status === 'waiting')
 
   async function handleFiles(fileList: FileList | null) {
-    const files = Array.from(fileList ?? []).filter((file) => file.type.startsWith('image/'))
+    const files = Array.from(fileList ?? []).filter((file) => file.type.startsWith('image/') || isHeic(file))
     if (files.length === 0) return
 
     setQueue(files.map((file) => ({ name: file.name, status: 'waiting' })))
@@ -75,7 +75,7 @@ export function UploadPanel() {
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         multiple
         className="hidden"
         onChange={(e) => {

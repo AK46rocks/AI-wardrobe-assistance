@@ -90,6 +90,35 @@ async function rank(imageEmbedding: number[], key: string, prompts: string[]) {
   return exps.map((e, index) => ({ index, probability: e / sum })).sort((a, b) => b.probability - a.probability)
 }
 
+/** Garment prompts: each garment is described by its label plus any aliases, in two photo styles, then averaged. */
+function garmentPrompts(garment: GarmentType): string[] {
+  return [garment.label, ...(garment.aka ?? [])].flatMap((name) => [
+    `a photo of a ${name}`,
+    `a ${name} laid flat, product photo`,
+  ])
+}
+
+async function rankGarments(imageEmbedding: number[]) {
+  globalForClip.labelEmbeddings ??= new Map()
+  let averaged = globalForClip.labelEmbeddings.get('garment-avg')
+  if (!averaged) {
+    const prompts = GARMENT_TYPES.map(garmentPrompts)
+    const flat = await embedLabels('garment-all', prompts.flat())
+    let offset = 0
+    averaged = prompts.map((group) => {
+      const vectors = flat.slice(offset, offset + group.length)
+      offset += group.length
+      return normalise(vectors[0].map((_, i) => vectors.reduce((sum, v) => sum + v[i], 0) / vectors.length))
+    })
+    globalForClip.labelEmbeddings.set('garment-avg', averaged)
+  }
+  const logits = averaged.map((label) => 100 * dot(imageEmbedding, label))
+  const max = Math.max(...logits)
+  const exps = logits.map((l) => Math.exp(l - max))
+  const sum = exps.reduce((a, b) => a + b, 0)
+  return exps.map((e, index) => ({ index, probability: e / sum })).sort((a, b) => b.probability - a.probability)
+}
+
 export type AutoTags = {
   category: Category
   subcategory: string
@@ -132,11 +161,7 @@ export async function analysePhoto(jpeg: Buffer): Promise<AutoTags> {
 async function clipTags(jpeg: Buffer, embedding: number[]): Promise<AutoTags> {
   const colors = await extractColors(jpeg)
 
-  const garmentRanking = await rank(
-    embedding,
-    'garment',
-    GARMENT_TYPES.map((g) => `a photo of a ${g.label}`),
-  )
+  const garmentRanking = await rankGarments(embedding)
   const garment: GarmentType = GARMENT_TYPES[garmentRanking[0].index]
 
   const patternKeys = Object.keys(PATTERN_PROMPTS) as (keyof typeof PATTERN_PROMPTS)[]

@@ -7,6 +7,7 @@ import type { Category } from '../types'
  */
 export type GarmentType = {
   label: string // what CLIP is asked about: "a photo of a {label}"
+  aka?: string[] // extra names CLIP also hears, averaged with the label (helps when CLIP mixes two garments up)
   category: Category
   formality: number // 1 lounge/gym, 2 casual, 3 smart casual, 4 business, 5 formal
   warmth: number // 1 very light, 5 heavy winter
@@ -21,20 +22,20 @@ export const GARMENT_TYPES: GarmentType[] = [
   { label: 'button-up shirt', category: 'top', formality: 3, warmth: 2 },
   { label: 'formal dress shirt', category: 'top', formality: 4, warmth: 2 },
   { label: 'blouse', category: 'top', formality: 3, warmth: 1 },
-  { label: 'long sleeve top', category: 'top', formality: 2, warmth: 2 },
+  { label: 'long sleeve top', aka: ['long sleeve shirt with a neckline'], category: 'top', formality: 2, warmth: 2 },
   { label: 'sweater', category: 'top', formality: 3, warmth: 4 },
   { label: 'cardigan', category: 'top', formality: 3, warmth: 3 },
   { label: 'hoodie', category: 'top', formality: 1, warmth: 3 },
   { label: 'sweatshirt', category: 'top', formality: 2, warmth: 3 },
   // Bottoms
-  { label: 'jeans', category: 'bottom', formality: 2, warmth: 3 },
+  { label: 'jeans', aka: ['denim trousers'], category: 'bottom', formality: 2, warmth: 3 },
   { label: 'chinos', category: 'bottom', formality: 3, warmth: 2 },
   { label: 'suit trousers', category: 'bottom', formality: 5, warmth: 2 },
   { label: 'cargo pants', category: 'bottom', formality: 1, warmth: 3 },
-  { label: 'joggers', category: 'bottom', formality: 1, warmth: 3 },
+  { label: 'joggers', aka: ['sweatpants', 'fleece track pants with elastic cuffs', 'a pair of trousers'], category: 'bottom', formality: 2, warmth: 3 },
   { label: 'shorts', category: 'bottom', formality: 2, warmth: 1 },
   { label: 'skirt', category: 'bottom', formality: 3, warmth: 1 },
-  { label: 'leggings', category: 'bottom', formality: 1, warmth: 2 },
+  { label: 'leggings', aka: ['tight stretch trousers'], category: 'bottom', formality: 1, warmth: 2 },
   // Dresses
   { label: 'casual dress', category: 'dress', formality: 2, warmth: 1 },
   { label: 'evening dress', category: 'dress', formality: 5, warmth: 1 },

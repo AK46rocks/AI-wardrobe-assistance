@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { analysePhoto } from '@/lib/ai/clip'
+import { cleanPhoto } from '@/lib/ai/cutout'
 import { insertItem, uploadImage } from '@/lib/data'
 
 const MAX_UPLOAD_BYTES = 9 * 1024 * 1024
@@ -25,6 +26,8 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Cut the garment out onto a white background (falls back to the original photo on any problem)
+    jpeg = (await cleanPhoto(jpeg)).jpeg
     const tags = await analysePhoto(jpeg)
     const imagePath = `${randomUUID()}.jpg`
     await uploadImage(imagePath, jpeg)

@@ -110,7 +110,7 @@ export function UploadPanel() {
       )}
       {busy && queue[0]?.status === 'uploading' && (
         <p className="text-xs text-stone-500">
-          The very first photo takes longer while the tagging model downloads (about 150 MB, one time only).
+          The very first photo takes longer while the tagging and photo-cleanup models download (about 200 MB, one time only).
         </p>
       )}
     </div>

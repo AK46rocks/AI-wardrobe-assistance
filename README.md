@@ -42,6 +42,8 @@ and the outfit logic is plain TypeScript. Optionally, add a free Gemini API key 
    The first upload downloads the CLIP model (about 150 MB, quantised) and caches it, so it takes a minute.
    After that each photo takes a second or two.
 
+Clean photos: each upload is cut out with a local background-removal model (RMBG-1.4, about 45 MB, downloaded on first use) and placed on a white background, cropped and centred. Set `CLEAN_PHOTOS=false` to keep photos as taken. RMBG-1.4 is licensed for non-commercial use.
+
 Photo tips: one item per photo, laid flat or on a hanger, plain background, good light. iPhone HEIC photos work too (converted to JPEG in the browser before upload).
 
 ## Project structure

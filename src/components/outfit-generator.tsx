@@ -1,13 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Check, CloudSun, Loader2, Shirt, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { MannequinOutfit, type ModelType } from '@/components/mannequin-outfit'
 import { OCCASIONS, type ItemWithUrl, type Occasion, type Outfit } from '@/lib/types'
 
 type ClientItem = Omit<ItemWithUrl, 'embedding'>
 
 const ORDER = ['outerwear', 'top', 'dress', 'bottom', 'shoes', 'accessory']
+
+// Which mannequin to show, remembered in this browser
+const MODEL_KEY = 'wardrobe-model'
+const modelListeners = new Set<() => void>()
+function subscribeModel(listener: () => void) {
+  modelListeners.add(listener)
+  return () => void modelListeners.delete(listener)
+}
+function readModel(): ModelType {
+  return localStorage.getItem(MODEL_KEY) === 'male' ? 'male' : 'female'
+}
+function saveModel(model: ModelType) {
+  localStorage.setItem(MODEL_KEY, model)
+  modelListeners.forEach((listener) => listener())
+}
 
 export function OutfitGenerator() {
   const [occasion, setOccasion] = useState<Occasion>('casual')
@@ -18,6 +34,7 @@ export function OutfitGenerator() {
   const [outfits, setOutfits] = useState<Outfit[] | null>(null)
   const [items, setItems] = useState<Record<string, ClientItem>>({})
   const [rated, setRated] = useState<Record<string, 'up' | 'worn'>>({})
+  const model = useSyncExternalStore(subscribeModel, readModel, () => 'female' as ModelType)
 
   async function useMyWeather() {
     setWeatherNote('Finding your location...')
@@ -124,6 +141,23 @@ export function OutfitGenerator() {
           </div>
         </div>
 
+        <div>
+          <p className="mb-2 text-sm font-medium text-stone-700">Show outfits on</p>
+          <div className="flex gap-2">
+            {(['female', 'male'] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => saveModel(m)}
+                className={`rounded-full border px-3 py-1.5 text-sm capitalize transition-colors ${
+                  model === m ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300 hover:bg-stone-100'
+                }`}
+              >
+                {m} model
+              </button>
+            ))}
+          </div>
+        </div>
+
         <button
           onClick={generate}
           disabled={loading}
@@ -152,15 +186,20 @@ export function OutfitGenerator() {
             const state = rated[key(outfit)]
             return (
               <li key={key(outfit)} className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
-                <div className={`grid gap-1 bg-stone-100 p-1 ${pieces.length > 3 ? 'grid-cols-4' : 'grid-cols-3'}`}>
-                  {pieces.map((piece) => (
-                    <Link key={piece.id} href={`/wardrobe/${piece.id}`} className="aspect-[3/4] overflow-hidden rounded-lg bg-white">
-                      {piece.image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={piece.image_url} alt={piece.description ?? piece.category} className="h-full w-full object-cover" />
-                      )}
-                    </Link>
-                  ))}
+                <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-1 bg-stone-100 p-1">
+                  <div className="aspect-[300/660] overflow-hidden rounded-lg bg-stone-50">
+                    <MannequinOutfit pieces={pieces} model={model} />
+                  </div>
+                  <div className="grid auto-rows-min grid-cols-2 content-start gap-1">
+                    {pieces.map((piece) => (
+                      <Link key={piece.id} href={`/wardrobe/${piece.id}`} className="aspect-[3/4] overflow-hidden rounded-lg bg-white">
+                        {piece.image_url && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={piece.image_url} alt={piece.description ?? piece.category} className="h-full w-full object-cover" />
+                        )}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
                 <div className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">

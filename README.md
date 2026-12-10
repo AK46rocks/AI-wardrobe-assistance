@@ -44,6 +44,8 @@ and the outfit logic is plain TypeScript. Optionally, add a free Gemini API key 
 
 Clean photos: each upload is cut out with a local background-removal model (RMBG-1.4, about 45 MB, downloaded on first use) and placed on a white background, cropped and centred. Set `CLEAN_PHOTOS=false` to keep photos as taken. RMBG-1.4 is licensed for non-commercial use.
 
+Outfit preview: suggested outfits are shown on a simple male or female mannequin (pick one on the Outfits page, it is remembered in your browser). It is a free collage made from your own cleaned photos, no AI image generation. Photos uploaded before the white-background cleanup show their old background, re-upload them for a tidy preview.
+
 Photo tips: one item per photo, laid flat or on a hanger, plain background, good light. iPhone HEIC photos work too (converted to JPEG in the browser before upload).
 
 ## Project structure

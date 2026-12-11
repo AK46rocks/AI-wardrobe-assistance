@@ -20,17 +20,17 @@ function boxFor(piece: Piece): { box: Box; layer: number } | null {
   const name = (piece.subcategory ?? '').toLowerCase()
   switch (piece.category) {
     case 'dress':
-      return { box: centred(150, 290, 420), layer: 3 }
+      return { box: centred(150, 300, 380), layer: 3 }
     case 'bottom':
       return /short|skirt/.test(name)
-        ? { box: centred(150, 395, 250), layer: 2 }
-        : { box: centred(150, 440, 335), layer: 2 }
+        ? { box: centred(150, 390, 215), layer: 2 }
+        : { box: centred(150, 432, 295), layer: 2 }
     case 'top':
-      return { box: centred(150, 215, 250), layer: 4 }
+      return { box: centred(150, 212, 205), layer: 4 }
     case 'outerwear':
-      return { box: centred(150, 225, 300), layer: 3 } // behind the top so it reads as an open layer
+      return { box: centred(150, 215, 245), layer: 3 } // behind the top so it reads as an open layer
     case 'shoes':
-      return { box: centred(150, 590, 170), layer: 2 }
+      return { box: centred(150, 588, 150), layer: 2 }
     case 'accessory':
       if (/cap|hat|beanie|beret/.test(name)) return { box: centred(150, 45, 120), layer: 6 }
       if (/scarf/.test(name)) return { box: centred(150, 125, 130), layer: 6 }
